@@ -17,14 +17,20 @@ import uvicorn
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(BASE_DIR)
 
+from utils import get_file_search_store_name
+
 app = FastAPI()
 templates = Jinja2Templates(directory=os.path.join(os.path.dirname(__file__), "templates"))
 
 # Liste der verfügbaren Parteien (alle werden vorausgewählt)
 ALL_PARTIES = ["SPD", "CDU", "Grüne", "Linke", "AfD", "FDP", "Die PARTEI"]
 
-# Konfiguration des Corpus-Pfads/Names (ggf. anpassen oder über Umgebungsvariable setzen)
-CORPUS_NAME = os.getenv("CORPUS_NAME")
+# Resource name of the Gemini API File Search Store (e.g. "fileSearchStores/abc123"),
+# the managed-RAG replacement for the removed Semantic Retriever "corpora" API.
+# Fails fast at import (like GENAI_API_KEY/GEN_MODEL already do) instead of the
+# previous os.getenv("CORPUS_NAME") silently returning None on a missing/renamed
+# env var -- that used to mask a misconfiguration until the first request crashed.
+STORE_NAME = get_file_search_store_name()
 
 @app.get("/", response_class=HTMLResponse)
 def form_page(request: Request):
@@ -47,7 +53,7 @@ def submit_question(
     from retrieval import answer_per_party_strict
     from rag import summarize_from_quotes
 
-    answers = answer_per_party_strict(CORPUS_NAME, question, parties, k_retrieve=5, max_quotes=5)
+    answers = answer_per_party_strict(STORE_NAME, question, parties, k_retrieve=5, max_quotes=5)
 
     # 2) Parallel summarization per party (only for status == "ok" with quotes)
     idxs_to_sum = [i for i,a in enumerate(answers) if a.get("status") == "ok" and a.get("quotes")]

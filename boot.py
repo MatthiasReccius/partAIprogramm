@@ -9,7 +9,7 @@ def boot_info():
     return {
         "python": sys.version,
         "port_env": os.getenv("PORT"),
-        "corpus_name": os.getenv("CORPUS_NAME"),
+        "file_search_store_name": os.getenv("FILE_SEARCH_STORE_NAME"),
         "gen_model": os.getenv("GEN_MODEL"),
         "genai_api_key_len": len(os.getenv("GENAI_API_KEY") or "")
     }
