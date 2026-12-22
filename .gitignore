@@ -4,3 +4,6 @@ clean_key.txt
 .env
 static/*.pdf
 static/*.webp
+.claude/
+.gsd/
+.planning/
